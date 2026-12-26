@@ -95,7 +95,7 @@
     troca(true);
   }
 
-  // ---- formulário "Tenho interesse": o pedido vai por e-mail e o cliente segue para o WhatsApp com a mensagem pronta
+  // ---- formulário "Tenho interesse": o pedido vai por e-mail e o WhatsApp abre em outra janela com a mensagem pronta
   var pedido = $('[data-interesse]');
   if (pedido) {
     var iValor = $('#int-valor'), iEmail = $('#int-email'), iZap = $('#int-zap'), enviar = $('button', pedido), aviso = $('[role=status]', pedido);
@@ -149,26 +149,33 @@
       e.preventDefault();
       var erradas = regras.filter(function (r) { return !confere(r); });
       if (erradas.length) { ($('input', erradas[0][0]) || erradas[0][0]).focus(); return; }
-      var tipo = pedido.elements.Tipo.value, dados = new FormData(pedido), rotulo = enviar.innerHTML, foi = false;
+      var tipo = pedido.elements.Tipo.value, dados = new FormData(pedido), rotulo = enviar.innerHTML, foi = false, janela;
       dados.set('subject', 'Tenho interesse: ' + tipo + ', ' + iValor.value);
+      var zap = function (final) {
+        return pedido.dataset.interesse + '?text=' + encodeURIComponent('Olá! Tenho interesse em uma cota contemplada de ' + tipo.toLowerCase() +
+          ' no valor de ' + iValor.value + '.' + final);
+      };
       var segue = function (chegou) {
         if (foi) return;
         foi = true;
         // se o e-mail falhar, o endereço do cliente vai na mensagem e o pedido não se perde
-        var link = pedido.dataset.interesse + '?text=' + encodeURIComponent('Olá! Tenho interesse em uma cota contemplada de ' + tipo.toLowerCase() +
-          ' no valor de ' + iValor.value + '.' + (chegou === true ? '' : ' Meu e-mail: ' + iEmail.value.trim()));
-        aviso.innerHTML = (chegou === true ? 'Pedido enviado.' : 'Falta só mandar a mensagem no WhatsApp.') + ' <a href="' + link + '">Abrir o WhatsApp</a>';
+        var link = zap(chegou === true ? '' : ' Meu e-mail: ' + iEmail.value.trim());
+        aviso.innerHTML = (chegou === true ? 'Pedido enviado.' : 'Falta só mandar a mensagem no WhatsApp.') + ' <a href="' + link + '" target="_blank" rel="noopener">Abrir o WhatsApp</a>';
         enviar.disabled = false;
         enviar.innerHTML = rotulo;
-        location.href = link;
+        if (!janela) location.href = link; // a nova janela foi bloqueada: o WhatsApp abre nesta
       };
       enviar.disabled = true;
       enviar.textContent = 'Enviando...';
+      aviso.textContent = '';
       setTimeout(segue, 7000); // ninguém fica preso esperando o e-mail
       fetch(pedido.action, { method: 'POST', body: dados, headers: { Accept: 'application/json' }, keepalive: true })
         .then(function (r) { return r.json(); })
         .then(function (r) { segue(r.success === true); })
         .catch(function () { segue(false); });
+      // tem que ser já no clique: se esperasse o e-mail, o navegador bloquearia a nova janela
+      janela = window.open(zap(''), '_blank');
+      if (janela) janela.opener = null;
     });
   }
 
