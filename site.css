@@ -359,6 +359,20 @@ summary{cursor:pointer}.ajuste summary{padding:10px 0;color:var(--azul);font-wei
 .a1{grid-area:1/1}.a2{grid-area:1/3}.a3{grid-area:2/1}.a4{grid-area:2/3}
 @media(max-width:860px){.usos__lista{grid-template-columns:minmax(0,1fr)}.anatomia__cena{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px 20px}.anatomia__moto{grid-area:1/1/2/3}.anatomia li{grid-area:auto}}
 
+/* formulário "Tenho interesse", logo abaixo da abertura das cotas */
+.interesse{padding-block:clamp(34px,4.2vw,56px) clamp(40px,4.8vw,64px);background:var(--ambar)}.interesse h2{color:var(--marinho-2)}
+.interesse__caixa{display:grid;grid-template-columns:minmax(366px,1.5fr) minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:clamp(16px,1.8vw,24px);padding:clamp(18px,2.4vw,32px);border-radius:28px;background:#fff;box-shadow:0 26px 44px -30px rgba(51,39,15,.75)}
+.interesse label{display:block}.interesse__campo label{margin-bottom:10px;color:var(--marinho);font-weight:800}
+.interesse__campo input{width:100%;min-height:60px;padding:8px 16px;border:2px solid var(--linha);border-radius:16px;background:#fff;color:var(--marinho);font:inherit;font-size:18px;font-weight:700}
+.interesse__campo input::placeholder{color:#6B7796;font-weight:500;opacity:1}
+.interesse__campo input:focus{border-color:var(--azul);outline:0;box-shadow:0 0 0 3px var(--nevoa)}
+.interesse input[aria-invalid=true],.interesse [aria-invalid=true] span{border-color:#B23812}
+.interesse__erro{grid-column:1/-1;margin:8px 0 0;color:#B23812;font-size:15px;font-weight:700;line-height:1.35}.abas .interesse__erro{margin:-2px 0 0}
+.interesse__pe{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}.interesse__pe p{margin:0;font-size:15px}
+.interesse__aviso{flex:1 0 100%;color:var(--marinho);font-weight:800}.interesse__aviso:empty{display:none}
+@media(max-width:1199px){.interesse__caixa{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}.interesse .abas{grid-column:1/-1}}
+@media(max-width:760px){.interesse__caixa{grid-template-columns:minmax(0,1fr);gap:18px;border-radius:24px}.interesse .botao{flex:1 1 100%}.interesse__pe p:not(.interesse__aviso){order:1}}
+
 /* cotas */
 .vitrine{background:var(--gelo)}.vitrine .filtros{margin:0 0 12px}.junto{white-space:nowrap}.vitrine__conta{margin:20px 0 14px;color:var(--marinho);font-weight:800}
 .cotas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}

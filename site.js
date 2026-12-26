@@ -1,4 +1,4 @@
-/* Menu, simulador, filtros e compartilhamento. O site funciona sem isto; aqui fica o que é interativo. */
+/* Menu, simulador, formulário, filtros e compartilhamento. O site funciona sem isto; aqui fica o que é interativo. */
 (function () {
   var $ = function (s, e) { return (e || document).querySelector(s); };
   var $$ = function (s, e) { return Array.prototype.slice.call((e || document).querySelectorAll(s)); };
@@ -93,6 +93,83 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     // o navegador pode restaurar campos ao voltar para a página: recomeça do tipo marcado
     troca(true);
+  }
+
+  // ---- formulário "Tenho interesse": o pedido vai por e-mail e o cliente segue para o WhatsApp com a mensagem pronta
+  var pedido = $('[data-interesse]');
+  if (pedido) {
+    var iValor = $('#int-valor'), iEmail = $('#int-email'), iZap = $('#int-zap'), enviar = $('button', pedido), aviso = $('[role=status]', pedido);
+    var digitos = function (t) { return t.replace(/\D/g, ''); };
+    var dinheiro = function (t) { // aceita centavos enquanto a pessoa digita; eles somem ao sair do campo
+      var p = t.split(','), n = digitos(p[0]).replace(/^0+/, '').slice(0, 8);
+      return n && 'R$ ' + n.replace(/\B(?=(\d{3})+$)/g, '.') + (p.length > 1 ? ',' + digitos(p[1]).slice(0, 2) : '');
+    };
+    var telefone = function (t) {
+      if (/^\s*\+(?!55)/.test(t)) return '+' + digitos(t).slice(0, 15); // número de outro país fica como foi escrito
+      var n = digitos(t).replace(/^0+/, '');
+      n = (n.length > 11 ? n.replace(/^55/, '') : n).slice(0, 11);
+      var meio = n.length > 10 ? 7 : 6;
+      return n.length < 3 ? n && '(' + n : '(' + n.slice(0, 2) + ') ' + n.slice(2, meio) + (n.length > meio ? '-' + n.slice(meio) : '');
+    };
+    // escreve no formato certo sem tirar o cursor do lugar quando a correção é no meio
+    var mascara = function (campo, formata) {
+      campo.addEventListener('input', function () {
+        var noFim = campo.selectionEnd === campo.value.length, depois = digitos(campo.value.slice(campo.selectionEnd)).length;
+        campo.value = formata(campo.value);
+        if (noFim || document.activeElement !== campo) return;
+        var i = campo.value.length;
+        while (i > 0 && depois > 0) if (/\d/.test(campo.value.charAt(--i))) depois -= 1;
+        while (i > 0 && /\D/.test(campo.value.charAt(i - 1))) i -= 1;
+        campo.setSelectionRange(i, i);
+      });
+    };
+    mascara(iValor, dinheiro);
+    mascara(iZap, telefone);
+    iValor.addEventListener('blur', function () { iValor.value = dinheiro(iValor.value.split(',')[0]); });
+
+    var regras = [
+      [$('fieldset', pedido), 'int-tipo-erro', function () { return pedido.elements.Tipo.value !== ''; }],
+      [iValor, 'int-valor-erro', function () { return +digitos(iValor.value.split(',')[0]) >= 1000; }],
+      [iEmail, 'int-email-erro', function () { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(iEmail.value.trim()); }],
+      [iZap, 'int-zap-erro', function () { return digitos(iZap.value).length >= (iZap.value.charAt(0) === '+' ? 8 : 10); }]
+    ];
+    var confere = function (r) {
+      var certo = r[2]();
+      document.getElementById(r[1]).hidden = certo;
+      r[0].setAttribute('aria-invalid', String(!certo));
+      if (certo) r[0].removeAttribute('aria-describedby'); else r[0].setAttribute('aria-describedby', r[1]);
+      return certo;
+    };
+    // depois de um erro, o aviso some assim que o campo fica certo
+    pedido.addEventListener('input', function (e) {
+      regras.forEach(function (r) { if (r[0].contains(e.target) && r[0].getAttribute('aria-invalid') === 'true') confere(r); });
+    });
+    pedido.noValidate = true; // os avisos do próprio navegador não aparecem dentro do Instagram
+    pedido.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var erradas = regras.filter(function (r) { return !confere(r); });
+      if (erradas.length) { ($('input', erradas[0][0]) || erradas[0][0]).focus(); return; }
+      var tipo = pedido.elements.Tipo.value, dados = new FormData(pedido), rotulo = enviar.innerHTML, foi = false;
+      dados.set('subject', 'Tenho interesse: ' + tipo + ', ' + iValor.value);
+      var segue = function (chegou) {
+        if (foi) return;
+        foi = true;
+        // se o e-mail falhar, o endereço do cliente vai na mensagem e o pedido não se perde
+        var link = pedido.dataset.interesse + '?text=' + encodeURIComponent('Olá! Tenho interesse em uma cota contemplada de ' + tipo.toLowerCase() +
+          ' no valor de ' + iValor.value + '.' + (chegou === true ? '' : ' Meu e-mail: ' + iEmail.value.trim()));
+        aviso.innerHTML = (chegou === true ? 'Pedido enviado.' : 'Falta só mandar a mensagem no WhatsApp.') + ' <a href="' + link + '">Abrir o WhatsApp</a>';
+        enviar.disabled = false;
+        enviar.innerHTML = rotulo;
+        location.href = link;
+      };
+      enviar.disabled = true;
+      enviar.textContent = 'Enviando...';
+      setTimeout(segue, 7000); // ninguém fica preso esperando o e-mail
+      fetch(pedido.action, { method: 'POST', body: dados, headers: { Accept: 'application/json' }, keepalive: true })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { segue(r.success === true); })
+        .catch(function () { segue(false); });
+    });
   }
 
   // ---- filtros do blog e das cotas: um item aparece quando passa em todos os grupos

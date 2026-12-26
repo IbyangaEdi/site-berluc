@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,500..900;1,500..900&display=swap">
-<link rel="stylesheet" href="../site.css?v=1798231794">
+<link rel="stylesheet" href="../site.css?v=1798253617">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://berluc.com.br/"}, {"@type": "ListItem", "position": 2, "name": "Cotas contempladas: compra e venda com segurança", "item": "https://berluc.com.br/cotas-contempladas/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "O que é uma cota contemplada?", "acceptedAnswer": {"@type": "Answer", "text": "É uma cota de consórcio que já ganhou o direito ao crédito, por sorteio ou lance, e que o titular decidiu transferir para outra pessoa."}}, {"@type": "Question", "name": "O que eu pago?", "acceptedAnswer": {"@type": "Answer", "text": "Um valor combinado com o titular, chamado de entrada ou ágio, e as parcelas que faltam, pagas à administradora. Some os dois antes de comparar com o crédito."}}, {"@type": "Question", "name": "A administradora pode recusar a transferência?", "acceptedAnswer": {"@type": "Answer", "text": "Pode. A transferência depende da aprovação da administradora, que analisa o cadastro e a capacidade de pagamento de quem vai assumir a cota."}}, {"@type": "Question", "name": "Em quanto tempo consigo usar o crédito?", "acceptedAnswer": {"@type": "Answer", "text": "Depende da análise e da documentação. Não dá para prometer prazo antes da aprovação, e quem promete merece desconfiança."}}, {"@type": "Question", "name": "Quero vender a minha cota contemplada. Como faço?", "acceptedAnswer": {"@type": "Answer", "text": "Envie o extrato atualizado da cota pelo WhatsApp. Conferimos a situação, explicamos o processo e buscamos interessados."}}]}]}</script>
 </head>
 <body class="p-cotas">
@@ -62,6 +62,46 @@
     <div class="capa__mao" aria-hidden="true"><img src="../img/mao-carta.svg" width="520" height="480" alt="" fetchpriority="high"></div>
   </div>
 </section>
+
+<section class="interesse" id="tenho-interesse" aria-labelledby="interesse-titulo">
+  <div class="largura">
+    <h2 id="interesse-titulo">Tenho interesse</h2>
+    <form class="interesse__caixa" data-interesse="https://wa.me/5582981065556" action="https://api.web3forms.com/submit" method="post">
+      <input type="hidden" name="access_key" value="90c92640-4e63-4d9e-9aee-01ea9d60f9ba">
+      <input type="hidden" name="subject" value="Tenho interesse em cota contemplada">
+      <input type="hidden" name="from_name" value="Site da Berluc">
+      <input type="checkbox" name="botcheck" tabindex="-1" hidden>
+      <fieldset class="abas">
+        <legend>Tipo</legend>
+        <label><input type="radio" name="Tipo" value="Imóvel" required><span><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30 32 10l24 20v26H8Z"/><path d="M26 56V40h12v16"/></svg>Imóvel</span></label>
+        <label><input type="radio" name="Tipo" value="Auto" required><span><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 42V31l8-12h34l10 12v11Z"/><circle cx="19" cy="44" r="7"/><circle cx="45" cy="44" r="7"/><path d="M14 30h36"/></svg>Auto</span></label>
+        <label><input type="radio" name="Tipo" value="Moto" required><span><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="15" cy="44" r="10"/><circle cx="50" cy="44" r="10"/><path d="m15 44 12-16h13l10 16M27 28l-4-8h-9M40 28l5-11h8"/></svg>Moto</span></label>
+        <p class="interesse__erro" id="int-tipo-erro" hidden>Escolha o tipo.</p>
+      </fieldset>
+      <div class="interesse__campo">
+        <label for="int-valor">Valor da cota</label>
+        <input id="int-valor" name="Valor da cota" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 200.000" required>
+        <p class="interesse__erro" id="int-valor-erro" hidden>Escreva o valor completo, como R$ 200.000.</p>
+      </div>
+      <div class="interesse__campo">
+        <label for="int-email">E-mail</label>
+        <input id="int-email" name="email" type="email" autocomplete="email" placeholder="nome@email.com" required>
+        <p class="interesse__erro" id="int-email-erro" hidden>Confira o e-mail.</p>
+      </div>
+      <div class="interesse__campo">
+        <label for="int-zap">WhatsApp</label>
+        <input id="int-zap" name="WhatsApp" type="tel" autocomplete="tel" placeholder="(82) 90000-0000" required>
+        <p class="interesse__erro" id="int-zap-erro" hidden>Escreva o número com DDD.</p>
+      </div>
+      <div class="interesse__pe">
+        <button class="botao" type="submit"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 55 13 43A24 24 0 1 1 22 52Z"/><path d="M22 28h20M22 37h13"/></svg>Enviar e abrir o WhatsApp</button>
+        <p>Seus dados seguem a nossa <a href="../privacidade/">política de privacidade</a>. </p>
+        <p class="interesse__aviso" role="status"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
 
 <section class="vitrine" id="cotas">
   <div class="largura">
@@ -188,6 +228,6 @@
 </footer>
 
 <a class="zap" href="https://wa.me/5582981065556?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20quero%20conversar%20sobre%20cons%C3%B3rcio." target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 55 13 43A24 24 0 1 1 22 52Z"/><path d="M22 28h20M22 37h13"/></svg><span>WhatsApp</span></a>
-<script src="../site.js?v=1798231794" defer></script>
+<script src="../site.js?v=1798253617" defer></script>
 </body>
 </html>
